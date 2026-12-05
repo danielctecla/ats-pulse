@@ -113,17 +113,29 @@ def test_long_errors_are_cut_in_the_alert(store, notifier):
 
 
 def test_handler_runs_configured_sources(
-    table, ses, monkeypatch, ashby_payload, greenhouse_payload, workday_recording, jpmorgan_recording, oracle_recording
+    table,
+    ses,
+    monkeypatch,
+    ashby_payload,
+    greenhouse_payload,
+    workday_recording,
+    bbva_recording,
+    jpmorgan_recording,
+    oracle_recording,
 ):
     """End to end through lambda_handler: API calls replaced by the fixtures, SES by moto."""
     monkeypatch.setenv("TABLE_NAME", TABLE_NAME)
     monkeypatch.setenv("NOTIFICATION_EMAIL", EMAIL)
     monkeypatch.setitem(ADAPTERS, "ashby", lambda source: ashby.parse(ashby_payload, source))
     monkeypatch.setitem(ADAPTERS, "greenhouse", lambda source: greenhouse.parse(greenhouse_payload, source))
+    # Both boards send the same facet listing request, so each gets its own recording
+    workday_recordings = {"Salesforce": workday_recording, "BBVA": bbva_recording}
     monkeypatch.setitem(
         ADAPTERS,
         "workday",
-        lambda source: workday.fetch_jobs(source, post=replay(workday_recording), today=WORKDAY_RECORDED_ON),
+        lambda source: workday.fetch_jobs(
+            source, post=replay(workday_recordings[source.company]), today=WORKDAY_RECORDED_ON
+        ),
     )
     oracle_get = replay_get(jpmorgan_recording + oracle_recording)
     monkeypatch.setitem(ADAPTERS, "oracle", lambda source: oracle.fetch_jobs(source, get=oracle_get))
@@ -131,8 +143,8 @@ def test_handler_runs_configured_sources(
     first = handler.lambda_handler({}, None)
     second = handler.lambda_handler({}, None)
 
-    assert first == {"sources": 5, "failed_sources": 0, "new": 39, "alerts": 0}  # 7 + 4 + 12 + 1 + 15
+    assert first == {"sources": 6, "failed_sources": 0, "new": 53, "alerts": 0}  # 7 + 4 + 12 + 14 + 1 + 15
     assert second["new"] == 0
     assert json.dumps(first)  # JSON-serializable for the Lambda response
 
-    assert [m.subject for m in sent_emails()] == ["Openings at JPMorgan, Lyft, Nubank and 2 more"]
+    assert [m.subject for m in sent_emails()] == ["Openings at BBVA, JPMorgan, Lyft and 3 more"]

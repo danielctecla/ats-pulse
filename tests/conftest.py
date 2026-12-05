@@ -100,6 +100,18 @@ def workday_recording():
 
 
 @pytest.fixture
+def bbva():
+    return Source(company="BBVA", ats="workday", slug="bbva.wd3/BBVA", extras=("spanish",))
+
+
+@pytest.fixture
+def bbva_recording():
+    """Real BBVA requests and responses (2026-12-05): the facet listing (trimmed), then
+    its Mexico openings (the board has no job categories), trimmed to 19 in one page."""
+    return json.loads((FIXTURES / "workday_bbva.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture
 def jpmorgan():
     return Source(company="JPMorgan", ats="oracle", slug="jpmc.fa/CX_1001")
 

@@ -40,3 +40,10 @@ company = "Oracle"
 ats     = "oracle"
 slug    = "eeho.fa.us2/jobsearch"
 logo    = "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Oracle_logo.svg/330px-Oracle_logo.svg.png"
+
+[[sources]]
+company = "BBVA"
+ats     = "workday"
+slug    = "bbva.wd3/BBVA"
+extras  = ["spanish"]
+logo    = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/BBVA_logo_2025.svg/330px-BBVA_logo_2025.svg.png"
