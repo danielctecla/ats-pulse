@@ -5,6 +5,8 @@
 #            (jobs.ashbyhq.com/<slug>, boards-api.greenhouse.io/v1/boards/<slug>;
 #            Workday: <tenant>.<wdN>/<site> from <tenant>.<wdN>.myworkdayjobs.com/<site>;
 #            Oracle: <pod>/<site> from <pod>.oraclecloud.com/hcmUI/CandidateExperience/en/sites/<site>)
+#   extras:  optional extra title rules from filters.EXTRAS, for boards the default
+#            rules miss, e.g. ["spanish"] for Spanish job titles
 #   logo:    optional https URL of a PNG/JPEG, shown in the digest instead of the name.
 #            Gmail doesn't show SVG or embedded images, so use a hosted PNG
 #            (e.g. Wikimedia Commons renders logos as PNG thumbnails).

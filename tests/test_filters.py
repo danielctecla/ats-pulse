@@ -73,6 +73,35 @@ def test_engineering_negative(title, department):
     assert not is_engineering(make_job(title=title, department=department))
 
 
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Desarrollador/a Java Junior – Reliability CIB (Ciudad de México, Miguel Hidalgo)",
+        "Ingeniera de Datos",
+        "Arquitecto de Software",
+        "Líder Técnico de Pagos",
+        "Científico/a de Datos Senior (Ciudad de México, Cuauhtémoc)",
+        "Administrador de Base de Datos NoSQL (Atizapán de Zaragoza, México)",
+    ],
+)
+def test_spanish_extra(title):
+    job = make_job(title=title, department="")
+    assert is_engineering(job, ("spanish",))
+    assert not is_engineering(job)  # only for sources that opt in
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Especialista en Ingeniería y Gobierno de Datos (Ciudad de México, Miguel Hidalgo)",
+        "Arquitectura ASO Seguridad Expert (Atizapán de Zaragoza, Estado de México)",
+        "Analista de Monitoreo (Ciudad de México, Miguel Hidalgo)",
+    ],
+)
+def test_spanish_extra_negative(title):
+    assert not is_engineering(make_job(title=title, department=""), ("spanish",))
+
+
 def test_real_response_selects_expected_jobs(ashby_payload, nubank):
     """Regression check against the real fixture: the 7 jobs the rule was approved on."""
     jobs, _ = ashby.parse(ashby_payload, nubank)
@@ -137,3 +166,4 @@ def test_real_oracle_responses_select_expected_jobs(jpmorgan, jpmorgan_recording
         "Senior Data Systems Operations Developer",
     }
     assert sum(is_engineering(j) for j in orcl) == 15
+

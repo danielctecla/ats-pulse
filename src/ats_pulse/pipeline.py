@@ -56,7 +56,7 @@ def utc_now() -> str:
 def process_source(source: Source, store: Store, adapters=ADAPTERS) -> SourceResult:
     jobs, skipped = adapters[source.ats](source)
     mexico = [j for j in jobs if is_mexico(j)]
-    engineering = [j for j in mexico if is_engineering(j)]
+    engineering = [j for j in mexico if is_engineering(j, source.extras)]
     seen = store.existing_pks([j.pk for j in engineering])
     new = [NewJob(j, mexico_location(j)) for j in engineering if j.pk not in seen]
     return SourceResult(source, len(jobs), len(mexico), len(engineering), new, skipped)

@@ -44,14 +44,28 @@ _ENGINEERING_TITLE = re.compile(
 )
 
 
+# Extra title rules a source opts into in sources.toml (extras = ["spanish"]),
+# for boards the rules above miss. The other sources are unaffected.
+EXTRAS = {
+    # Spanish role words. Bare "Ingeniería" and "Arquitectura" are left out, like
+    # "Engineering" above: on real data they named security and governance roles.
+    "spanish": re.compile(
+        r"\b(desarrollador\w*|ingenier[oa]s?|arquitect[oa]s?|l[ií]der t[eé]cnic[oa]"
+        r"|cient[ií]fic[oa](/a)?s? de datos|administrador\w* de bases? de datos)\b",
+        re.IGNORECASE,
+    ),
+}
+
+
 def is_engineering_department(name: str) -> bool:
     """Also used by the Workday adapter to pick which job categories to fetch."""
     return bool(_ENGINEERING_DEPARTMENT.search(name))
 
 
-def is_engineering(job: Job) -> bool:
+def is_engineering(job: Job, extras: tuple[str, ...] = ()) -> bool:
     return (
         is_engineering_department(job.department)
         or is_engineering_department(job.team)
         or bool(_ENGINEERING_TITLE.search(job.title))
+        or any(EXTRAS[name].search(job.title) for name in extras)
     )

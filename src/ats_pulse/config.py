@@ -4,6 +4,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from .filters import EXTRAS
+
 SOURCES_FILE = Path(__file__).with_name("sources.toml")
 
 
@@ -13,6 +15,7 @@ class Source:
     ats: str
     slug: str
     logo: str = ""  # https URL of a PNG/JPEG shown in the digest instead of the name
+    extras: tuple[str, ...] = ()  # names of extra title rules (filters.EXTRAS)
 
     @property
     def key(self) -> str:
@@ -40,7 +43,10 @@ def load_sources(path: Path = SOURCES_FILE, supported_ats=None) -> list[Source]:
         logo = entry.get("logo", "")
         if logo and not (isinstance(logo, str) and logo.startswith("https://")):
             raise ValueError(f"sources[{i}]: logo must be an https URL")
-        sources.append(Source(entry["company"], entry["ats"], entry["slug"], logo))
+        extras = entry.get("extras", [])
+        if not isinstance(extras, list) or not set(extras) <= EXTRAS.keys():
+            raise ValueError(f"sources[{i}]: extras must be a list of {sorted(EXTRAS)}")
+        sources.append(Source(entry["company"], entry["ats"], entry["slug"], logo, tuple(extras)))
 
     keys = [s.key for s in sources]
     if len(keys) != len(set(keys)):

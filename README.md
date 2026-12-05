@@ -62,6 +62,8 @@ Each run, for every source in [sources.toml](src/ats_pulse/sources.toml):
    - the title has a role word: engineer, developer, SRE, devops, architect, tech lead, data scientist, machine learning or ML
 
    Bare "AI", "Data" and "Engineering" in titles are left out on purpose, because on real data they matched legal, design and L&D roles.
+
+   A source can opt into extra title rules (`extras` in `sources.toml`) for boards these rules miss, without changing the others. The only one so far is `spanish`: desarrollador, ingeniero, arquitecto, líder técnico, científico de datos and administrador de base de datos, with their feminine and plural forms. Bare "Ingeniería" and "Arquitectura" are left out for the same reason.
 4. **Dedupe** against DynamoDB with BatchGetItem.
 
 After all sources:
@@ -106,11 +108,14 @@ company = "Acme"         # display name, also the health key (must be unique)
 ats     = "greenhouse"   # supported: ashby, greenhouse, oracle, workday
 slug    = "acme"         # the company's board name in that ATS
 logo    = "https://upload.wikimedia.org/.../330px-Acme_logo.svg.png"  # optional
+extras  = ["spanish"]    # optional extra title rules, e.g. for Spanish job titles
 ```
 
 The slug is the `<slug>` in `jobs.ashbyhq.com/<slug>` or `boards-api.greenhouse.io/v1/boards/<slug>/jobs`. For Workday it's `<tenant>.<wdN>/<site>`, taken from the careers site URL `https://<tenant>.<wdN>.myworkdayjobs.com/<site>` (e.g. `acme.wd5/External_Careers`). For Oracle Recruiting Cloud it's `<pod>/<site>`, from `https://<pod>.oraclecloud.com/hcmUI/CandidateExperience/en/sites/<site>` (e.g. `acme.fa.us2/CX_1`).
 
 `logo` is optional: an https URL of a PNG or JPEG, shown in the digest instead of the company name (the name still shows if the mail client blocks images). Gmail doesn't render SVG or embedded `data:` images, so use a hosted PNG. Wikimedia Commons serves PNG renders of most logos (`upload.wikimedia.org/wikipedia/commons/thumb/.../330px-<file>.svg.png`).
+
+`extras` is optional: extra title rules from `EXTRAS` in `filters.py`, for a board whose titles the default rules miss (e.g. `["spanish"]` when most titles are in Spanish). To add a rule, add an entry there with its tests.
 
 To support another ATS (e.g. Lever), add a module in `adapters/` with a `fetch_jobs(source)` function and register it in `adapters/__init__.py`.
 
