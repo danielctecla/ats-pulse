@@ -38,5 +38,19 @@ def test_rejects_a_logo_that_is_not_an_https_url(tmp_path, logo):
         load_sources(write(tmp_path, f"logo = {logo}\n"), supported_ats={"ashby"})
 
 
+def test_extras_are_optional(tmp_path):
+    [source] = load_sources(write(tmp_path, ""), supported_ats={"ashby"})
+    assert source.extras == ()
+
+    [source] = load_sources(write(tmp_path, 'extras = ["spanish"]\n'), supported_ats={"ashby"})
+    assert source.extras == ("spanish",)
+
+
+@pytest.mark.parametrize("extras", ['["klingon"]', '"spanish"'])
+def test_rejects_unknown_extras(tmp_path, extras):
+    with pytest.raises(ValueError, match="extras must be a list of"):
+        load_sources(write(tmp_path, f"extras = {extras}\n"), supported_ats={"ashby"})
+
+
 def test_bundled_logos_are_set():
     assert all(s.logo for s in load_sources())

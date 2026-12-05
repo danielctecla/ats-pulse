@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 
 from ats_pulse.adapters import ashby, greenhouse, oracle, workday
@@ -73,6 +75,35 @@ def test_engineering_negative(title, department):
     assert not is_engineering(make_job(title=title, department=department))
 
 
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Desarrollador/a Java Junior – Reliability CIB (Ciudad de México, Miguel Hidalgo)",
+        "Ingeniera de Datos",
+        "Arquitecto de Software",
+        "Líder Técnico de Pagos",
+        "Científico/a de Datos Senior (Ciudad de México, Cuauhtémoc)",
+        "Administrador de Base de Datos NoSQL (Atizapán de Zaragoza, México)",
+    ],
+)
+def test_spanish_extra(title):
+    job = make_job(title=title, department="")
+    assert is_engineering(job, ("spanish",))
+    assert not is_engineering(job)  # only for sources that opt in
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Especialista en Ingeniería y Gobierno de Datos (Ciudad de México, Miguel Hidalgo)",
+        "Arquitectura ASO Seguridad Expert (Atizapán de Zaragoza, Estado de México)",
+        "Analista de Monitoreo (Ciudad de México, Miguel Hidalgo)",
+    ],
+)
+def test_spanish_extra_negative(title):
+    assert not is_engineering(make_job(title=title, department=""), ("spanish",))
+
+
 def test_real_response_selects_expected_jobs(ashby_payload, nubank):
     """Regression check against the real fixture: the 7 jobs the rule was approved on."""
     jobs, _ = ashby.parse(ashby_payload, nubank)
@@ -137,3 +168,31 @@ def test_real_oracle_responses_select_expected_jobs(jpmorgan, jpmorgan_recording
         "Senior Data Systems Operations Developer",
     }
     assert sum(is_engineering(j) for j in orcl) == 15
+
+
+def test_real_bbva_response_selects_expected_jobs(bbva, bbva_recording):
+    """BBVA's board has no job categories and mostly Spanish titles: the "spanish" extra finds them."""
+    jobs, _ = workday.fetch_jobs(bbva, post=replay(bbva_recording), today=date(2026, 12, 5))
+    english = {j.title for j in jobs if is_engineering(j)}
+    selected = {j.title for j in jobs if is_engineering(j, bbva.extras)}
+
+    assert all(is_mexico(j) for j in jobs)
+    assert english == {
+        "AI-First Senior Software Engineer (Ciudad de México, Cuauhtémoc)",
+        "AI-First Software Engineer (Ciudad de México, Cuauhtémoc)",
+        "Líder Técnico / Líder Técnica de Arquitectura en Seguridad DevOps (Atizapán de Zaragoza)",
+    }
+    assert selected - english == {
+        "Ingeniero de Desarrollador C++",
+        "Desarrollador/a C++ Quants (Miguel Hidalgo, Ciudad de México)",
+        "Desarrollador/a de Soluciones de Ingeniería de Datos (Ciudad de México, Miguel Hidalgo)",
+        "Desarrollador/a Java Junior – Reliability CIB (Ciudad de México, Miguel Hidalgo)",
+        "Desarrollador Web Backend (Java)",
+        "Desarrollador Java Senior",
+        "Arquitecto/a de Soluciones de Inteligencia Artificial (Ciudad de México, Miguel Hidalgo)",
+        "Arquitecto/a de Inteligencia Artificial Analítica y Generativa (Miguel Hidalgo, Ciudad de México)",
+        "Arquitecto de Software",
+        "Científico/a de Datos Senior (Ciudad de México, Cuauhtémoc)",
+        "Administrador de Base de Datos NoSQL (Atizapán de Zaragoza, México)",
+    }
+    assert len(jobs) - len(selected) == 5

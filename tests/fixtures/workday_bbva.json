@@ -1,0 +1,367 @@
+[
+ {
+  "request": {
+   "appliedFacets": {},
+   "limit": 1,
+   "offset": 0,
+   "searchText": ""
+  },
+  "response": {
+   "total": 561,
+   "jobPostings": [
+    {
+     "title": "Ejecutivo/a Hipotecario Individual Zona Sur (Referidos)",
+     "externalPath": "/job/Morelos-Cuernavaca-62250/Ejecutivo-a-Hipotecario-Individual--Cuernavaca--Morelos-_JR00104044",
+     "locationsText": "Morelos, Cuernavaca, 62250",
+     "postedOn": "Posted Yesterday",
+     "jobPostingEndDateAsText": "End Date: 31 de diciembre de 2026",
+     "bulletFields": [
+      "JR00104044"
+     ]
+    }
+   ],
+   "facets": [
+    {
+     "facetParameter": "locationMainGroup",
+     "values": [
+      {
+       "facetParameter": "locationCountry",
+       "descriptor": "Country",
+       "values": [
+        {
+         "descriptor": "Colombia",
+         "id": "e8106cd6a3534f2dba6fdee2d41db89d",
+         "count": 25
+        },
+        {
+         "descriptor": "Mexico",
+         "id": "e2adff9272454660ac4fdb56fc70bb51",
+         "count": 383
+        },
+        {
+         "descriptor": "Peru",
+         "id": "0eb156ca580c4db786a7894bdaa77450",
+         "count": 59
+        },
+        {
+         "descriptor": "Spain",
+         "id": "bd34c524a6a04ae6915f5d96fa086199",
+         "count": 24
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "facetParameter": "AreaBBVA",
+     "descriptor": "Area",
+     "values": [
+      {
+       "descriptor": "Retail Client Solutions",
+       "id": "4e7e381f49d210181652f32dfea00002",
+       "count": 269
+      },
+      {
+       "descriptor": "Commercial Client Solutions",
+       "id": "bb337b5615591001a42b6a15d08a0000",
+       "count": 87
+      },
+      {
+       "descriptor": "Corporate & Investment Banking (CIB)",
+       "id": "4e7e381f49d210181652f4fa97930000",
+       "count": 81
+      },
+      {
+       "descriptor": "Other Areas",
+       "id": "4e7e381f49d210181652f29481530000",
+       "count": 49
+      },
+      {
+       "descriptor": "Technology",
+       "id": "4e7e381f49d210181652f3c780380002",
+       "count": 34
+      },
+      {
+       "descriptor": "Risks",
+       "id": "4e7e381f49d210181652f46109810000",
+       "count": 24
+      },
+      {
+       "descriptor": "Internal Audit",
+       "id": "4e7e381f49d210181652f46109810001",
+       "count": 5
+      },
+      {
+       "descriptor": "Talent & Culture",
+       "id": "4e7e381f49d210181652f32dfea00000",
+       "count": 4
+      },
+      {
+       "descriptor": "Regulation & Internal Control",
+       "id": "4e7e381f49d210181652f4fa97930001",
+       "count": 2
+      },
+      {
+       "descriptor": "Finance",
+       "id": "4e7e381f49d210181652f3c780380003",
+       "count": 2
+      },
+      {
+       "descriptor": "Data",
+       "id": "4e7e381f49d210181652f3c780380001",
+       "count": 2
+      },
+      {
+       "descriptor": "Research",
+       "id": "4e7e381f49d210181652f4fa97930002",
+       "count": 1
+      },
+      {
+       "descriptor": "Legal Services",
+       "id": "4e7e381f49d210181652f46109810002",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "facetParameter": "workerSubType",
+     "descriptor": "Job Type",
+     "values": [
+      {
+       "descriptor": "Regular (Undefined)",
+       "id": "ff50935dde65013c38007af6c600e800",
+       "count": 291
+      },
+      {
+       "descriptor": "Determined / Eventual Period Contract (Fixed Term)",
+       "id": "ff50935dde6501053e3878f6c600e500",
+       "count": 265
+      },
+      {
+       "descriptor": "Trainees / Interns",
+       "id": "ff50935dde650199e6c44105c800ee00",
+       "count": 5
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "request": {
+   "appliedFacets": {
+    "locationCountry": [
+     "e2adff9272454660ac4fdb56fc70bb51"
+    ]
+   },
+   "limit": 20,
+   "offset": 0,
+   "searchText": ""
+  },
+  "response": {
+   "total": 19,
+   "jobPostings": [
+    {
+     "title": "Ingeniero de Desarrollador C++",
+     "externalPath": "/job/Ciudad-de-Mexico-Miguel-Hidalgo-11320/Ingeniero-de-Desarrollador-C--_JR00122048",
+     "locationsText": "Ciudad de Mexico, Miguel Hidalgo, 11320",
+     "postedOn": "Posted Yesterday",
+     "jobPostingEndDateAsText": "End Date: 19 de diciembre de 2026",
+     "bulletFields": [
+      "JR00122048"
+     ]
+    },
+    {
+     "title": "Desarrollador/a C++ Quants (Miguel Hidalgo, Ciudad de México)",
+     "externalPath": "/job/Ciudad-de-Mexico-Miguel-Hidalgo-11320/Desarrollador-a-C---Quants--Miguel-Hidalgo--Ciudad-de-Mxico-_JR00120816",
+     "locationsText": "Ciudad de Mexico, Miguel Hidalgo, 11320",
+     "postedOn": "Posted Yesterday",
+     "jobPostingEndDateAsText": "End Date: 20 de diciembre de 2026",
+     "bulletFields": [
+      "JR00120816"
+     ]
+    },
+    {
+     "title": "Desarrollador/a de Soluciones de Ingeniería de Datos (Ciudad de México, Miguel Hidalgo)",
+     "externalPath": "/job/Ciudad-de-Mexico-Miguel-Hidalgo-11320/Desarrollador-a-de-Soluciones-de-Ingeniera-de-Datos--Ciudad-de-Mxico--Miguel-Hidalgo-_JR00121976",
+     "locationsText": "Ciudad de Mexico, Miguel Hidalgo, 11320",
+     "postedOn": "Posted Yesterday",
+     "jobPostingEndDateAsText": "End Date: 9 de diciembre de 2026",
+     "bulletFields": [
+      "JR00121976"
+     ]
+    },
+    {
+     "title": "Líder Técnico / Líder Técnica de Arquitectura en Seguridad DevOps (Atizapán de Zaragoza)",
+     "externalPath": "/job/Mxico-Atizapn-de-Zaragoza-52977/Lder-Tcnico---Lder-Tcnica-de-Arquitectura-en-Seguridad-DevOps--Atizapn-de-Zaragoza-_JR00120865",
+     "locationsText": "México, Atizapán de Zaragoza, 52977",
+     "postedOn": "Posted Yesterday",
+     "remoteType": "Hybrid",
+     "jobPostingEndDateAsText": "End Date: 13 de diciembre de 2026",
+     "bulletFields": [
+      "JR00120865"
+     ]
+    },
+    {
+     "title": "Arquitecto/a de Soluciones de Inteligencia Artificial (Ciudad de México, Miguel Hidalgo)",
+     "externalPath": "/job/Ciudad-de-Mexico-Miguel-Hidalgo-11320/Arquitecto-a-de-Soluciones-de-Inteligencia-Artificial--Ciudad-de-Mxico--Miguel-Hidalgo-_JR00121250",
+     "locationsText": "Ciudad de Mexico, Miguel Hidalgo, 11320",
+     "postedOn": "Posted 3 Days Ago",
+     "remoteType": "Hybrid",
+     "jobPostingEndDateAsText": "End Date: 6 de diciembre de 2026",
+     "bulletFields": [
+      "JR00121250"
+     ]
+    },
+    {
+     "title": "Desarrollador/a Java Junior – Reliability CIB (Ciudad de México, Miguel Hidalgo)",
+     "externalPath": "/job/Ciudad-de-Mexico-Cuauhtmoc-06600/Desarrollador-a-Java-Junior---Reliability-CIB--Ciudad-de-Mxico--Miguel-Hidalgo-_JR00117108",
+     "locationsText": "Ciudad de Mexico, Cuauhtémoc, 06600",
+     "postedOn": "Posted 3 Days Ago",
+     "remoteType": "Hybrid",
+     "jobPostingEndDateAsText": "End Date: 8 de diciembre de 2026",
+     "bulletFields": [
+      "JR00117108"
+     ]
+    },
+    {
+     "title": "AI-First Senior Software Engineer (Ciudad de México, Cuauhtémoc)",
+     "externalPath": "/job/Ciudad-de-Mexico-Cuauhtmoc-06600/AI-First-Senior-Software-Engineer--Ciudad-de-Mxico--Cuauhtmoc-_JR00121644-2",
+     "locationsText": "Ciudad de Mexico, Cuauhtémoc, 06600",
+     "postedOn": "Posted 4 Days Ago",
+     "jobPostingEndDateAsText": "End Date: 1 de febrero de 2027",
+     "bulletFields": [
+      "JR00121644"
+     ]
+    },
+    {
+     "title": "AI-First Software Engineer (Ciudad de México, Cuauhtémoc)",
+     "externalPath": "/job/Ciudad-de-Mexico-Cuauhtmoc-06600/AI-First-Software-Engineer--Ciudad-de-Mxico--Cuauhtmoc-_JR00121645",
+     "locationsText": "Ciudad de Mexico, Cuauhtémoc, 06600",
+     "postedOn": "Posted 4 Days Ago",
+     "jobPostingEndDateAsText": "End Date: 28 de febrero de 2027",
+     "bulletFields": [
+      "JR00121645"
+     ]
+    },
+    {
+     "title": "Científico/a de Datos Senior (Ciudad de México, Cuauhtémoc)",
+     "externalPath": "/job/Ciudad-de-Mexico-Cuauhtmoc-06600/Cientfico-a-de-Datos-Senior--Ciudad-de-Mxico--Cuauhtmoc-_JR00121486",
+     "locationsText": "Ciudad de Mexico, Cuauhtémoc, 06600",
+     "postedOn": "Posted 5 Days Ago",
+     "remoteType": "Hybrid",
+     "jobPostingEndDateAsText": "End Date: 7 de diciembre de 2026",
+     "bulletFields": [
+      "JR00121486"
+     ]
+    },
+    {
+     "title": "Arquitecto/a de Inteligencia Artificial Analítica y Generativa (Miguel Hidalgo, Ciudad de México)",
+     "externalPath": "/job/Ciudad-de-Mexico-Miguel-Hidalgo-11320/Arquitecto-a-de-Inteligencia-Artificial-Analtica-y-Generativa--Miguel-Hidalgo--Ciudad-de-Mxico-_JR00121048",
+     "locationsText": "Ciudad de Mexico, Miguel Hidalgo, 11320",
+     "postedOn": "Posted 11 Days Ago",
+     "jobPostingEndDateAsText": "End Date: 12 de diciembre de 2026",
+     "bulletFields": [
+      "JR00121048"
+     ]
+    },
+    {
+     "title": "Administrador de Base de Datos NoSQL (Atizapán de Zaragoza, México)",
+     "externalPath": "/job/Mxico-Atizapn-de-Zaragoza-52977/Administrador-de-Base-de-Datos-NoSQL--Atizapn-de-Zaragoza--Mxico-_JR00120776",
+     "locationsText": "México, Atizapán de Zaragoza, 52977",
+     "postedOn": "Posted 12 Days Ago",
+     "remoteType": "Hybrid",
+     "jobPostingEndDateAsText": "End Date: 12 de diciembre de 2026",
+     "bulletFields": [
+      "JR00120776"
+     ]
+    },
+    {
+     "title": "Desarrollador Web Backend (Java)",
+     "externalPath": "/job/Quertaro-Quertaro-76138/Desarrollador-Web-Backend--Java-_JR00120861",
+     "locationsText": "Querétaro, Querétaro, 76138",
+     "postedOn": "Posted 12 Days Ago",
+     "jobPostingEndDateAsText": "End Date: 30 de diciembre de 2026",
+     "bulletFields": [
+      "JR00120861"
+     ]
+    },
+    {
+     "title": "Desarrollador Java Senior",
+     "externalPath": "/job/Quertaro-Quertaro-76138/Desarrollador-Java--Angular--Spring-Boot-_JR00089499",
+     "locationsText": "Querétaro, Querétaro, 76138",
+     "postedOn": "Posted 30+ Days Ago",
+     "jobPostingEndDateAsText": "End Date: 14 de diciembre de 2027",
+     "bulletFields": [
+      "JR00089499"
+     ]
+    },
+    {
+     "title": "Arquitecto de Software",
+     "externalPath": "/job/Quertaro-Quertaro-76030/Arquitecto-de-Software_JR00096673",
+     "locationsText": "Querétaro, Querétaro, 76030",
+     "postedOn": "Posted 30+ Days Ago",
+     "jobPostingEndDateAsText": "End Date: 11 de diciembre de 2026",
+     "bulletFields": [
+      "JR00096673"
+     ]
+    },
+    {
+     "title": "Analista de Monitoreo (Ciudad de México, Miguel Hidalgo)",
+     "externalPath": "/job/Ciudad-de-Mexico-Miguel-Hidalgo-11320/Analista-de-Monitoreo-Nocturno--Ciudad-de-Mxico--Miguel-Hidalgo-_JR00121614",
+     "locationsText": "Ciudad de Mexico, Miguel Hidalgo, 11320",
+     "postedOn": "Posted Yesterday",
+     "remoteType": "Hybrid",
+     "jobPostingEndDateAsText": "End Date: 11 de diciembre de 2026",
+     "bulletFields": [
+      "JR00121614"
+     ]
+    },
+    {
+     "title": "Arquitectura ASO Seguridad Expert (Atizapán de Zaragoza, Estado de México)",
+     "externalPath": "/job/Mxico-Atizapn-de-Zaragoza-52977/Arquitectura-ASO-Seguridad-Expert--Atizapn-de-Zaragoza--Estado-de-Mxico-_JR00121974",
+     "locationsText": "México, Atizapán de Zaragoza, 52977",
+     "postedOn": "Posted Yesterday",
+     "remoteType": "Hybrid",
+     "jobPostingEndDateAsText": "End Date: 10 de diciembre de 2026",
+     "bulletFields": [
+      "JR00121974"
+     ]
+    },
+    {
+     "title": "Program Tech Manager -Implementación Core Seguros (Ciudad de México, Miguel Hidalgo)",
+     "externalPath": "/job/Ciudad-de-Mexico-Miguel-Hidalgo-11320/Program-Tech-Manager--Implementacin-Core-Seguros--Ciudad-de-Mxico--Miguel-Hidalgo-_JR00121960",
+     "locationsText": "Ciudad de Mexico, Miguel Hidalgo, 11320",
+     "postedOn": "Posted 2 Days Ago",
+     "remoteType": "Hybrid",
+     "jobPostingEndDateAsText": "End Date: 9 de diciembre de 2026",
+     "bulletFields": [
+      "JR00121960"
+     ]
+    },
+    {
+     "title": "Especialista en Ingeniería y Gobierno de Datos (Ciudad de México, Miguel Hidalgo)",
+     "externalPath": "/job/Ciudad-de-Mexico-Miguel-Hidalgo-11320/Especialista-en-Ingeniera-y-Gobierno-de-Datos--Ciudad-de-Mxico--Miguel-Hidalgo-_JR00121794",
+     "locationsText": "Ciudad de Mexico, Miguel Hidalgo, 11320",
+     "postedOn": "Posted 3 Days Ago",
+     "remoteType": "Hybrid",
+     "jobPostingEndDateAsText": "End Date: 8 de diciembre de 2026",
+     "bulletFields": [
+      "JR00121794"
+     ]
+    },
+    {
+     "title": "Asociado/a de Seguridad Física (San Luis Potosí, SLP.)",
+     "externalPath": "/job/San-Luis-Potos-San-Luis-Potos-78000/Asociado-a-de-Seguridad-Fsica--San-Luis-Potos--SLP-_JR00112231",
+     "locationsText": "San Luis Potosí, San Luis Potosí, 78000",
+     "postedOn": "Posted 30+ Days Ago",
+     "jobPostingEndDateAsText": "End Date: 16 de febrero de 2027",
+     "bulletFields": [
+      "JR00112231"
+     ]
+    }
+   ],
+   "userAuthenticated": false
+  }
+ }
+]
