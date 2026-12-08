@@ -36,6 +36,8 @@ def mexico_location(job: Job) -> str:
 _ENGINEERING_DEPARTMENT = re.compile(
     r"engineer|machine learning|data|technology|security|infrastructure", re.IGNORECASE
 )
+# "IT" as a whole word and in capitals only, so it can't match "it" inside other names
+_IT_DEPARTMENT = re.compile(r"\bIT\b")
 # Role words only. Bare "AI", "Data" and "Engineering" are left out on purpose:
 # on real data they matched legal, design and L&D roles.
 _ENGINEERING_TITLE = re.compile(
@@ -59,7 +61,7 @@ EXTRAS = {
 
 def is_engineering_department(name: str) -> bool:
     """Also used by the Workday adapter to pick which job categories to fetch."""
-    return bool(_ENGINEERING_DEPARTMENT.search(name))
+    return bool(_ENGINEERING_DEPARTMENT.search(name) or _IT_DEPARTMENT.search(name))
 
 
 def is_engineering(job: Job, extras: tuple[str, ...] = ()) -> bool:

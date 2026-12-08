@@ -60,7 +60,7 @@ Each run, for every source in [sources.toml](src/ats_pulse/sources.toml):
 1. **Fetch** the board through its ATS adapter and normalize the jobs to one schema.
 2. **Mexico filter**: the location, a secondary location, the address country or the title mentions Mexico, México, CDMX or Ciudad de México. "New Mexico" (the US state) is excluded.
 3. **Engineering filter**: matches if either is true:
-   - the department or team contains engineer, machine learning, data, technology, security or infrastructure
+   - the department or team contains engineer, machine learning, data, technology, security or infrastructure, or is "IT" (the word, in capitals)
    - the title has a role word: engineer, developer, SRE, devops, architect, tech lead, data scientist, machine learning or ML
 
    Bare "AI", "Data" and "Engineering" in titles are left out on purpose, because on real data they matched legal, design and L&D roles.

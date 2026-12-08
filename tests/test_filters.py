@@ -223,3 +223,13 @@ def test_real_amazon_response_selects_expected_jobs(amazon_source, amazon_record
         "Sr BIE Manager, MEX, Supply Chain",
         "Business Intel Eng Intern",
     }
+
+
+@pytest.mark.parametrize("department", ["IT", "IT & Support", "Corporate IT"])
+def test_it_department_is_engineering(department):
+    assert is_engineering(make_job(title="Analista", department=department))
+
+
+@pytest.mark.parametrize("department", ["Audit", "Recruiting", "Credit", "It Ops", "Exhibits"])
+def test_it_only_matches_the_capitalized_word(department):
+    assert not is_engineering(make_job(title="Analista", department=department))
