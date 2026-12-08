@@ -135,6 +135,19 @@ def oracle_recording():
     return json.loads((FIXTURES / "oracle_oracle.json").read_text(encoding="utf-8"))
 
 
+@pytest.fixture
+def amazon_source():
+    return Source(company="Amazon", ats="amazon", slug="amazon")
+
+
+@pytest.fixture
+def amazon_recording():
+    """Real Amazon request and response (2026-12-07): of its 323 Mexico openings (4 pages),
+    the 39 the filters select plus 23 others, about one per job category, in one page.
+    Descriptions and other unused fields removed."""
+    return json.loads((FIXTURES / "amazon_mexico.json").read_text(encoding="utf-8"))
+
+
 def replay(recording):
     """A post() that answers the recorded requests and fails on any other."""
 

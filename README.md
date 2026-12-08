@@ -45,7 +45,7 @@ src/ats_pulse/              Lambda code (stdlib + boto3, zipped as is)
   emails.py                 digest (HTML + plain text) and alert content
   notify.py                 sends them through SES
   handler.py                Lambda entry point
-tests/                      pytest + moto; fixtures/ holds real Ashby, Greenhouse, Workday and Oracle responses, trimmed
+tests/                      pytest + moto; fixtures/ holds real Ashby, Greenhouse, Workday, Oracle and company career site responses, trimmed
 scripts/run_local.py        backs make run-local
 iac/env/                    Terraform: Lambda, DynamoDB, Scheduler, SES, alarm
 iac/env/tests/              terraform test (mocked providers, no AWS calls)
@@ -88,6 +88,7 @@ Behavior to know about:
 - Workday boards are filtered by the API itself, using the board's facets: only openings in Mexico are fetched, from the job categories that pass the department rule above, plus internships from any category (those then go through the title rule). Openings in other categories aren't matched on the title: on real data, "Solution Architect" and "Solution Engineer" there were sales roles. A board without categories gets all its Mexico openings, matched on the title only.
 - Workday only says how long ago a job was posted (`Posted 3 Days Ago`), so the date is calculated from that, and left empty for `Posted 30+ Days Ago`.
 - Oracle Recruiting Cloud boards are filtered by the API too: only openings in Mexico are fetched, including those where Mexico is only a secondary location. The department is the job family when the board fills it in; boards that don't are matched on the title only.
+- Some companies run their own career site instead of an ATS. Those get an adapter of their own (listed in `adapters/__init__.py`), which also asks the API for Mexico openings only. Since such APIs publish no rate limit, they're read one page at a time with a pause in between, and the adapter refuses to page through more than 1,000 jobs in case the country filter stops working.
 
 ### Emails
 
@@ -147,7 +148,7 @@ Each run logs one JSON line per source, plus a run summary:
 {"message": "source summary", "source": "greenhouse:acme", "company": "Acme", "fetched": 148, "mexico": 5, "engineering": 4, "new": 4, "errors": 0}
 ```
 
-`errors` counts malformed postings skipped, plus 1 if the source failed; failed sources also carry an `error` field. For Workday and Oracle sources, `fetched` only counts what the API returned after its own filtering (Workday: Mexico, engineering categories, internships; Oracle: Mexico).
+`errors` counts malformed postings skipped, plus 1 if the source failed; failed sources also carry an `error` field. For Workday, Oracle and company career site sources, `fetched` only counts what the API returned after its own filtering (Workday: Mexico, engineering categories, internships; the others: Mexico).
 
 ## Configuration
 

@@ -1,7 +1,7 @@
 # Job boards to poll. Adding a company is one [[sources]] entry.
 #   company: display name, used in emails and as the health key (health#<company>), so unique
-#   ats:     which adapter parses the board (supported: ashby, greenhouse, oracle, workday)
-#   slug:    the company's board name in that ATS
+#   ats:     which adapter parses the board (supported: amazon, ashby, greenhouse, oracle, workday)
+#   slug:    the company's board name in that ATS (Amazon has one board: "amazon")
 #            (jobs.ashbyhq.com/<slug>, boards-api.greenhouse.io/v1/boards/<slug>;
 #            Workday: <tenant>.<wdN>/<site> from <tenant>.<wdN>.myworkdayjobs.com/<site>;
 #            Oracle: <pod>/<site> from <pod>.oraclecloud.com/hcmUI/CandidateExperience/en/sites/<site>)
@@ -47,3 +47,9 @@ ats     = "workday"
 slug    = "bbva.wd3/BBVA"
 extras  = ["spanish"]
 logo    = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/BBVA_logo_2025.svg/330px-BBVA_logo_2025.svg.png"
+
+[[sources]]
+company = "Amazon"
+ats     = "amazon"
+slug    = "amazon"
+logo    = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/330px-Amazon_logo.svg.png"

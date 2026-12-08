@@ -4,7 +4,7 @@ import logging
 import pytest
 
 from ats_pulse import handler, pipeline
-from ats_pulse.adapters import ADAPTERS, ashby, greenhouse, oracle, workday
+from ats_pulse.adapters import ADAPTERS, amazon, ashby, greenhouse, oracle, workday
 from ats_pulse.config import Source
 from ats_pulse.fetch import SourceError
 
@@ -122,6 +122,7 @@ def test_handler_runs_configured_sources(
     bbva_recording,
     jpmorgan_recording,
     oracle_recording,
+    amazon_recording,
 ):
     """End to end through lambda_handler: API calls replaced by the fixtures, SES by moto."""
     monkeypatch.setenv("TABLE_NAME", TABLE_NAME)
@@ -139,12 +140,14 @@ def test_handler_runs_configured_sources(
     )
     oracle_get = replay_get(jpmorgan_recording + oracle_recording)
     monkeypatch.setitem(ADAPTERS, "oracle", lambda source: oracle.fetch_jobs(source, get=oracle_get))
+    amazon_get = replay_get(amazon_recording)
+    monkeypatch.setitem(ADAPTERS, "amazon", lambda source: amazon.fetch_jobs(source, get=amazon_get, sleep=None))
 
     first = handler.lambda_handler({}, None)
     second = handler.lambda_handler({}, None)
 
-    assert first == {"sources": 6, "failed_sources": 0, "new": 53, "alerts": 0}  # 7 + 4 + 12 + 14 + 1 + 15
+    assert first == {"sources": 7, "failed_sources": 0, "new": 92, "alerts": 0}  # 7 + 4 + 12 + 14 + 1 + 15 + 39
     assert second["new"] == 0
     assert json.dumps(first)  # JSON-serializable for the Lambda response
 
-    assert [m.subject for m in sent_emails()] == ["Openings at BBVA, JPMorgan, Lyft and 3 more"]
+    assert [m.subject for m in sent_emails()] == ["Openings at Amazon, BBVA, JPMorgan and 4 more"]
