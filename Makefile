@@ -6,8 +6,9 @@ TF := terraform -chdir=iac/env
 VENV := .venv
 PY := $(VENV)/bin/python
 
-# Optional, gitignored. Holds TF_VAR_notification_email=you@example.com (no quotes)
-# and, if you use one, AWS_PROFILE=<profile>. Never committed.
+# Optional, gitignored. Holds TF_VAR_notification_email=you@example.com (no quotes),
+# TF_STATE_BUCKET=<bucket from iac/bootstrap> and, if you use one,
+# AWS_PROFILE=<profile>. Never committed.
 -include .env
 export
 
@@ -34,8 +35,8 @@ test: $(VENV)/.installed ## pytest + moto, fully local
 run-local: $(VENV)/.installed ## Real job-board APIs + in-memory DynamoDB (no AWS)
 	PYTHONPATH=src $(PY) scripts/run_local.py
 
-plan: ## terraform plan (needs AWS credentials and TF_VAR_notification_email)
-	$(TF) init -input=false
+plan: ## terraform plan (needs AWS credentials, TF_VAR_notification_email and TF_STATE_BUCKET)
+	$(TF) init -input=false -backend-config="bucket=$(TF_STATE_BUCKET)"
 	$(TF) plan -input=false
 
 $(VENV)/.installed: requirements-dev.txt
