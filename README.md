@@ -200,7 +200,7 @@ Every push to `main` deploys: [the workflow](.github/workflows/deploy.yml) runs 
 
    ```bash
    terraform -chdir=iac/bootstrap init
-   terraform -chdir=iac/bootstrap apply   # -var github_repo=<owner>/<name> for a fork
+   terraform -chdir=iac/bootstrap apply   # a fork: -var github_subject_prefix=<sub_claim_prefix>
    ```
 
 2. Put `TF_STATE_BUCKET=<state_bucket output>` in `.env`, then point `iac/env` at it (`-migrate-state` copies an existing local state):
