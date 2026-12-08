@@ -148,6 +148,18 @@ def amazon_recording():
     return json.loads((FIXTURES / "amazon_mexico.json").read_text(encoding="utf-8"))
 
 
+@pytest.fixture
+def mercadolibre():
+    return Source(company="Mercado Libre", ats="eightfold", slug="mercadolibre.eightfold.ai/mercadolibre.com/IT")
+
+
+@pytest.fixture
+def mercadolibre_recording():
+    """Real Mercado Libre request and response (2026-12-07): its 4 Mexico openings in the IT
+    department, newest first. Filter definitions removed."""
+    return json.loads((FIXTURES / "eightfold_mercadolibre.json").read_text(encoding="utf-8"))
+
+
 def replay(recording):
     """A post() that answers the recorded requests and fails on any other."""
 

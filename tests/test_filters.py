@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from ats_pulse.adapters import amazon, ashby, greenhouse, oracle, workday
+from ats_pulse.adapters import amazon, ashby, eightfold, greenhouse, oracle, workday
 from ats_pulse.filters import is_engineering, is_mexico, mexico_location
 
 from conftest import WORKDAY_RECORDED_ON, make_job, replay, replay_get
@@ -233,3 +233,17 @@ def test_it_department_is_engineering(department):
 @pytest.mark.parametrize("department", ["Audit", "Recruiting", "Credit", "It Ops", "Exhibits"])
 def test_it_only_matches_the_capitalized_word(department):
     assert not is_engineering(make_job(title="Analista", department=department))
+
+
+def test_real_mercadolibre_response_selects_every_job(mercadolibre, mercadolibre_recording):
+    """The board is asked for its IT department only, and "IT" is an engineering department:
+    "SR Data Science" and "Analista IA" have no role word in the title but are kept."""
+    jobs, _ = eightfold.fetch_jobs(mercadolibre, get=replay_get(mercadolibre_recording))
+
+    assert all(is_mexico(j) and is_engineering(j) for j in jobs)
+    assert {j.title for j in jobs} == {
+        "Cyber Engineer -  BISO",
+        "SR Data Science",
+        "Analista IA de Tecnología Regulatoria",
+        "Ingeniero Senior en Seguridad de Plataformas y Aplicaciones Empresariales",
+    }

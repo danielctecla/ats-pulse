@@ -1,10 +1,11 @@
 # Job boards to poll. Adding a company is one [[sources]] entry.
 #   company: display name, used in emails and as the health key (health#<company>), so unique
-#   ats:     which adapter parses the board (supported: amazon, ashby, greenhouse, oracle, workday)
+#   ats:     which adapter parses the board (supported: amazon, ashby, eightfold, greenhouse, oracle, workday)
 #   slug:    the company's board name in that ATS (Amazon has one board: "amazon")
 #            (jobs.ashbyhq.com/<slug>, boards-api.greenhouse.io/v1/boards/<slug>;
 #            Workday: <tenant>.<wdN>/<site> from <tenant>.<wdN>.myworkdayjobs.com/<site>;
-#            Oracle: <pod>/<site> from <pod>.oraclecloud.com/hcmUI/CandidateExperience/en/sites/<site>)
+#            Oracle: <pod>/<site> from <pod>.oraclecloud.com/hcmUI/CandidateExperience/en/sites/<site>;
+#            Eightfold: <host>/<domain>/<department>, a value of the board's Department filter)
 #   extras:  optional extra title rules from filters.EXTRAS, for boards the default
 #            rules miss, e.g. ["spanish"] for Spanish job titles
 #   logo:    optional https URL of a PNG/JPEG, shown in the digest instead of the name.
@@ -53,3 +54,9 @@ company = "Amazon"
 ats     = "amazon"
 slug    = "amazon"
 logo    = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/330px-Amazon_logo.svg.png"
+
+[[sources]]
+company = "Mercado Libre"
+ats     = "eightfold"
+slug    = "mercadolibre.eightfold.ai/mercadolibre.com/IT"
+logo    = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Mercado_Libre_wordmark_%28Spanish_version%29.svg/330px-Mercado_Libre_wordmark_%28Spanish_version%29.svg.png"
