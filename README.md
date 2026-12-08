@@ -16,7 +16,7 @@ EventBridge Scheduler ──► Lambda (Python, stdlib + boto3) ──► Dynamo
 | 1 | Infrastructure (Terraform, local state) | done |
 | 2 | Fetch, filter, dedupe, source health, crash alarm | done |
 | 3 | SES emails: HTML digest and plain alert | done |
-| 4 | S3 remote state + GitHub Actions (OIDC) | pending |
+| 4 | S3 remote state + GitHub Actions (OIDC) | done |
 
 ## Requirements
 
@@ -49,6 +49,8 @@ tests/                      pytest + moto; fixtures/ holds real Ashby, Greenhous
 scripts/run_local.py        backs make run-local
 iac/env/                    Terraform: Lambda, DynamoDB, Scheduler, SES, alarm
 iac/env/tests/              terraform test (mocked providers, no AWS calls)
+iac/bootstrap/              one-time setup: state bucket + deploy role for GitHub Actions
+.github/workflows/          tests on pull requests; tests + terraform apply on push to main
 ```
 
 ## How it works
@@ -154,7 +156,10 @@ Secrets and local settings (names only; values never go in the repo):
 | Name | Where | Required |
 |------|-------|:--------:|
 | `TF_VAR_notification_email` | environment variable, or a line in `.env` (gitignored, no quotes) | yes |
+| `TF_STATE_BUCKET` | `.env`, for `make plan` and manual applies (output of `iac/bootstrap`) | yes |
 | `AWS_PROFILE` | environment variable or `.env`, if you don't use the default profile | no |
+
+GitHub Actions reads the same values from repository secrets: `NOTIFICATION_EMAIL`, `TF_STATE_BUCKET` and `AWS_DEPLOY_ROLE_ARN` (output of `iac/bootstrap`). It has no AWS keys: it gets short-lived credentials through OIDC.
 
 Terraform inputs ([iac/env/variables.tf](iac/env/variables.tf)). `*.tfvars` files are gitignored, so override with `TF_VAR_<name>`:
 
@@ -182,16 +187,31 @@ make run-local   # real job-board APIs, in-memory DynamoDB, emails printed
 make fmt         # format Terraform
 make validate    # fmt -check + terraform validate
 make test-infra  # terraform test with mocked providers
-make plan        # terraform plan (needs AWS credentials + TF_VAR_notification_email)
+make plan        # terraform plan (needs AWS credentials, TF_VAR_notification_email and TF_STATE_BUCKET)
 ```
 
 ## Deploy
 
-Terraform state is local for now (`iac/env/terraform.tfstate`, gitignored).
+Every push to `main` deploys: [the workflow](.github/workflows/deploy.yml) runs the tests, then `terraform apply` in `iac/env`. Pull requests only run the tests and get no AWS access. State lives in S3 with native locking, so a manual apply and CI never run at once.
 
-```bash
-terraform -chdir=iac/env apply
-```
+### First-time setup
+
+1. Create the state bucket and the deploy role (local state, gitignored; needs admin credentials). The GitHub OIDC provider must already exist in the account: it's shared, one per account, so it's looked up rather than created. If it's missing, create it once in IAM (provider URL `https://token.actions.githubusercontent.com`, audience `sts.amazonaws.com`).
+
+   ```bash
+   terraform -chdir=iac/bootstrap init
+   terraform -chdir=iac/bootstrap apply   # -var github_repo=<owner>/<name> for a fork
+   ```
+
+2. Put `TF_STATE_BUCKET=<state_bucket output>` in `.env`, then point `iac/env` at it (`-migrate-state` copies an existing local state):
+
+   ```bash
+   terraform -chdir=iac/env init -migrate-state -backend-config="bucket=$TF_STATE_BUCKET"
+   ```
+
+3. Add the repository secrets `AWS_DEPLOY_ROLE_ARN`, `TF_STATE_BUCKET` and `NOTIFICATION_EMAIL`.
+
+A manual deploy is still `terraform -chdir=iac/env apply` with your own credentials.
 
 After the first apply AWS sends two emails to the notification address. Click both links:
 1. **SES identity verification.** SES can't send until it's confirmed.
@@ -214,6 +234,8 @@ aws lambda invoke --function-name ats-pulse --region us-east-1 --cli-read-timeou
 - **Least-privilege IAM:**
   - The Lambda can only use GetItem, PutItem, UpdateItem and BatchGetItem on its own table, `ses:SendEmail` from the verified identity, and write to its own log group.
   - The scheduler role can only invoke this function, and only from this account.
+  - The GitHub Actions role can only be assumed from a push to `main` of this repository, and only manages this stack's resources, by name. It can edit the stack's own IAM roles, so whoever can push to `main` decides what they can do.
+- **Public CI logs:** the workflow masks the account ID, and GitHub masks secrets such as the notification email.
 - **Notification email:**
   - It's a sensitive Terraform variable with no default, so it shows as `(sensitive value)` in plans.
   - It's never logged or output, and tests use `test@example.com`. SES error messages can contain it, so it's redacted from them before they're raised or logged.
