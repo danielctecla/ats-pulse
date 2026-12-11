@@ -15,8 +15,8 @@ resource "aws_cloudwatch_log_group" "lambda" {
   retention_in_days = var.log_retention_days
 }
 
-# 3. Execution role: its own log group, its own table, and sending from the
-#    verified identity. Nothing else.
+# 3. Execution role: its own log group, its own table, and sending between the
+#    verified identities (in the sandbox SES checks the recipients too). Nothing else.
 resource "aws_iam_role" "lambda" {
   name = "${var.project_name}-lambda"
 
@@ -55,10 +55,10 @@ resource "aws_iam_role_policy" "lambda" {
         Resource = [aws_dynamodb_table.this.arn]
       },
       {
-        Sid      = "SendFromVerifiedIdentity"
+        Sid      = "SendBetweenVerifiedIdentities"
         Effect   = "Allow"
         Action   = ["ses:SendEmail"]
-        Resource = [local.ses_identity_arn]
+        Resource = local.ses_identity_arns
       },
     ]
   })
@@ -81,6 +81,7 @@ resource "aws_lambda_function" "this" {
     variables = {
       TABLE_NAME         = aws_dynamodb_table.this.name
       NOTIFICATION_EMAIL = var.notification_email
+      SUBSCRIBER_EMAILS  = join(",", values(local.subscribers))
     }
   }
 

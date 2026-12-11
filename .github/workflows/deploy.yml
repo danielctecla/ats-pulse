@@ -39,9 +39,12 @@ jobs:
       cancel-in-progress: false
     env:
       TF_VAR_notification_email: ${{ secrets.NOTIFICATION_EMAIL }}
+      TF_VAR_subscriber_emails: ${{ secrets.SUBSCRIBER_EMAILS }}
       TF_IN_AUTOMATION: "1"
     steps:
       - uses: actions/checkout@v7
+      # GitHub masks a secret as a whole; mask each subscriber address on its own
+      - run: for e in ${TF_VAR_subscriber_emails//,/ }; do echo "::add-mask::$e"; done
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}

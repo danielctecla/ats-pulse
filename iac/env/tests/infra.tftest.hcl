@@ -5,8 +5,10 @@
 mock_provider "aws" {}
 mock_provider "archive" {}
 
+# Set here so values exported from .env never leak into the tests
 variables {
   notification_email = "test@example.com"
+  subscriber_emails  = ""
 }
 
 override_data {
@@ -194,6 +196,50 @@ run "crash_alarm_emails_through_sns" {
     condition     = issensitive(aws_sns_topic_subscription.alarm_email.endpoint)
     error_message = "The subscription endpoint is the email and must be sensitive."
   }
+}
+
+run "subscribers_get_an_identity_and_send_permission" {
+  command = apply
+
+  variables {
+    subscriber_emails = <<-EOT
+      a@example.com,
+      b@example.com
+    EOT
+  }
+
+  assert {
+    condition     = length(aws_sesv2_email_identity.subscriber) == 2
+    error_message = "Each subscriber must get its own SES identity."
+  }
+
+  # Keyed by hash: the addresses never show up in resource addresses
+  assert {
+    condition     = alltrue([for key in keys(aws_sesv2_email_identity.subscriber) : can(regex("^[0-9a-f]{16}$", key))])
+    error_message = "Subscriber identities must be keyed by a hash, not by address."
+  }
+
+  assert {
+    condition = [
+      for s in jsondecode(aws_iam_role_policy.lambda.policy).Statement : length(s.Resource) if s.Action == ["ses:SendEmail"]
+    ] == [3]
+    error_message = "The Lambda must be able to send to the notification address and each subscriber."
+  }
+
+  assert {
+    condition     = issensitive(aws_lambda_function.this.environment[0].variables["SUBSCRIBER_EMAILS"])
+    error_message = "SUBSCRIBER_EMAILS in the Lambda environment must be sensitive."
+  }
+}
+
+run "rejects_invalid_subscriber" {
+  command = plan
+
+  variables {
+    subscriber_emails = "a@example.com, not-an-email"
+  }
+
+  expect_failures = [var.subscriber_emails]
 }
 
 run "rejects_invalid_email" {

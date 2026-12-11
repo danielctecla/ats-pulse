@@ -200,17 +200,26 @@ def make_job(**overrides) -> Job:
     return Job(**fields)
 
 
+OWNER = "owner"  # recipient id of the notification address
+
+
 class FakeNotifier:
-    """Records what would be sent. Set fail_digest / fail_alert to make a send raise."""
+    """Records what would be sent. Set fail_digest / fail_alert to make a send raise,
+    or add recipient ids to unverified to make only their digest fail."""
 
-    def __init__(self):
-        self.digests, self.alerts = [], []
+    def __init__(self, recipients=(OWNER,)):
+        self.recipients = list(recipients)
+        self.digests, self.alerts = [], []  # digests: what OWNER got
+        self.received = {r: [] for r in recipients}  # recipient -> digests
         self.fail_digest = self.fail_alert = False
+        self.unverified = set()
 
-    def send_digest(self, new_jobs):
-        if self.fail_digest:
+    def send_digest(self, recipient, new_jobs):
+        if self.fail_digest or recipient in self.unverified:
             raise RuntimeError("SES is down")
-        self.digests.append(new_jobs)
+        self.received[recipient].append(new_jobs)
+        if recipient == OWNER:
+            self.digests.append(new_jobs)
 
     def send_alert(self, alerts):
         if self.fail_alert:

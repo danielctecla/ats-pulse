@@ -1,13 +1,15 @@
 """Per source: fetch -> Mexico -> engineering -> dedupe. Then notify and save.
 
 A failing source is logged and counted in its health item; the others still run.
-The alert and the digest are sent independently: if either email fails, the
-other still goes out, and the run raises at the end so the crash alarm fires.
+Each recipient gets a digest of the jobs they haven't been sent yet. The alert
+and each digest are sent independently: if one email fails, the others still go
+out, and the run raises at the end so the crash alarm fires.
 """
 
 import logging
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from functools import partial
 
 from .adapters import ADAPTERS
 from .config import Source
@@ -30,7 +32,8 @@ class SourceResult:
     fetched: int = 0
     mexico: int = 0
     engineering: int = 0
-    new_jobs: list[NewJob] = field(default_factory=list)
+    new_jobs: list[NewJob] = field(default_factory=list)  # not yet sent to at least one recipient
+    sent_to: dict[str, set[str]] = field(default_factory=dict)  # pk -> recipients that already got it
     errors: int = 0  # malformed postings skipped, plus 1 if the source failed
     error: str | None = None
 
@@ -53,13 +56,13 @@ def utc_now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def process_source(source: Source, store: Store, adapters=ADAPTERS) -> SourceResult:
+def process_source(source: Source, store: Store, recipients: list[str], adapters=ADAPTERS) -> SourceResult:
     jobs, skipped = adapters[source.ats](source)
     mexico = [j for j in jobs if is_mexico(j)]
     engineering = [j for j in mexico if is_engineering(j, source.extras)]
-    seen = store.existing_pks([j.pk for j in engineering])
-    new = [NewJob(j, mexico_location(j)) for j in engineering if j.pk not in seen]
-    return SourceResult(source, len(jobs), len(mexico), len(engineering), new, skipped)
+    sent_to = store.sent_to([j.pk for j in engineering], legacy=recipients[0])
+    new = [NewJob(j, mexico_location(j)) for j in engineering if not sent_to.get(j.pk, set()) >= set(recipients)]
+    return SourceResult(source, len(jobs), len(mexico), len(engineering), new, sent_to, skipped)
 
 
 def try_send(send, items: list, kind: str, failed: list[str]) -> bool:
@@ -75,10 +78,11 @@ def try_send(send, items: list, kind: str, failed: list[str]) -> bool:
 
 def run(sources: list[Source], store: Store, notifier, adapters=ADAPTERS, now=utc_now) -> dict:
     results, alerts = [], []
+    recipients = notifier.recipients  # ids, the notification address first
 
     for source in sources:
         try:
-            result = process_source(source, store, adapters)
+            result = process_source(source, store, recipients, adapters)
         except Exception as exc:  # any source failure must not stop the others
             error = f"{type(exc).__name__}: {exc}"[:MAX_ERROR_LENGTH]
             result = SourceResult(source, errors=1, error=error)
@@ -92,19 +96,29 @@ def run(sources: list[Source], store: Store, notifier, adapters=ADAPTERS, now=ut
             logger.info("source summary", extra=result.log_fields())
         results.append(result)
 
-    # Send both emails before any bookkeeping, so neither a failed send nor a
-    # failed DynamoDB write can hold back the other email.
+    # Send every email before any bookkeeping, so neither a failed send nor a
+    # failed DynamoDB write can hold back another email.
     failed_emails = []
     new_jobs = [n for r in results for n in r.new_jobs]
+    sent_to = {pk: ids for r in results for pk, ids in r.sent_to.items()}
     alert_ok = bool(alerts) and try_send(notifier.send_alert, alerts, "alert", failed_emails)
-    digest_ok = bool(new_jobs) and try_send(notifier.send_digest, new_jobs, "digest", failed_emails)
+    delivered: dict[str, list[str]] = {}  # pk -> recipients sent it in this run
+    for recipient in recipients:
+        theirs = [n for n in new_jobs if recipient not in sent_to.get(n.job.pk, set())]
+        send = partial(notifier.send_digest, recipient)
+        if theirs and try_send(send, theirs, f"digest to {recipient}", failed_emails):
+            for n in theirs:
+                delivered.setdefault(n.job.pk, []).append(recipient)
 
-    # Save only after the digest went out: if sending fails, the same jobs are
-    # picked up again next run instead of being lost.
-    if digest_ok:
-        first_seen_at = now()
-        for n in new_jobs:
-            store.save_job(n.job, n.location, first_seen_at)
+    # Save only after a digest went out, and only for its recipient: if sending
+    # fails, the same jobs are picked up again next run instead of being lost.
+    # Earlier recipients are written too: an item saved before sent_to existed
+    # only implies the notification address got it.
+    first_seen_at = now()
+    for n in new_jobs:
+        if n.job.pk in delivered:
+            recipients_so_far = [*sent_to.get(n.job.pk, ()), *delivered[n.job.pk]]
+            store.save_job(n.job, n.location, first_seen_at, recipients_so_far)
     # Mark only after the alert went out, so a failed alert is retried next run.
     if alert_ok:
         for alert in alerts:

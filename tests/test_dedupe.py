@@ -1,12 +1,12 @@
 from ats_pulse import pipeline
 from ats_pulse.config import Source
 
-from conftest import make_job
+from conftest import OWNER, make_job
 
 ACME = Source(company="Acme", ats="fake", slug="acme")
 STORED_FIELDS = {
     "pk", "job_id", "source", "company", "title", "location",
-    "department", "url", "published_at", "first_seen_at",
+    "department", "url", "published_at", "first_seen_at", "sent_to",
 }
 
 
@@ -17,7 +17,7 @@ def adapters_returning(jobs):
 def test_saves_new_job_and_skips_one_already_in_table(store, table, notifier):
     old = make_job(job_id="old")
     new = make_job(job_id="new", title="Data Engineer")
-    store.save_job(old, old.location, "2026-01-01T00:00:00+00:00")
+    store.save_job(old, old.location, "2026-01-01T00:00:00+00:00", [OWNER])
 
     summary = pipeline.run([ACME], store, notifier, adapters=adapters_returning([old, new]))
 
@@ -45,11 +45,11 @@ def test_stores_only_the_summary_fields(store, table, notifier):
     assert item["pk"] == "job#ashby:acme#job-1"
 
 
-def test_existing_pks_handles_more_than_one_batch(store):
+def test_sent_to_handles_more_than_one_batch(store):
     jobs = [make_job(job_id=str(i)) for i in range(150)]
     for job in jobs[::2]:  # store every other one
-        store.save_job(job, job.location, "2026-01-01T00:00:00+00:00")
+        store.save_job(job, job.location, "2026-01-01T00:00:00+00:00", [OWNER])
 
-    found = store.existing_pks([j.pk for j in jobs])
+    found = store.sent_to([j.pk for j in jobs], legacy=OWNER)
 
-    assert found == {j.pk for j in jobs[::2]}
+    assert found == {j.pk: {OWNER} for j in jobs[::2]}

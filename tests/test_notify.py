@@ -12,7 +12,8 @@ ALERT = SourceAlert("Acme", "ashby:acme", 2, "SourceError: HTTP 503")
 
 
 def test_sends_digest_to_and_from_the_notification_address(ses):
-    SesNotifier(ses, EMAIL).send_digest([NewJob(make_job(), "Ciudad de México")])
+    notifier = SesNotifier(ses, EMAIL)
+    notifier.send_digest(notifier.recipients[0], [NewJob(make_job(), "Ciudad de México")])
 
     [message] = sent_emails()
     assert message.source == f"ats-pulse <{EMAIL}>"
@@ -32,7 +33,7 @@ class RecordingClient:
 def test_digest_has_html_and_text_parts_alert_only_text():
     client = RecordingClient()
     notifier = SesNotifier(client, EMAIL)
-    notifier.send_digest([NewJob(make_job(), "Ciudad de México")])
+    notifier.send_digest(notifier.recipients[0], [NewJob(make_job(), "Ciudad de México")])
     notifier.send_alert([ALERT])
 
     digest_body, alert_body = (c["Content"]["Simple"]["Body"] for c in client.calls)
@@ -43,9 +44,8 @@ def test_digest_has_html_and_text_parts_alert_only_text():
 
 def test_digest_uses_the_logos_it_was_given():
     client = RecordingClient()
-    SesNotifier(client, EMAIL, logos={"Acme": "https://example.com/acme.png"}).send_digest(
-        [NewJob(make_job(), "Ciudad de México")]
-    )
+    notifier = SesNotifier(client, EMAIL, logos={"Acme": "https://example.com/acme.png"})
+    notifier.send_digest(notifier.recipients[0], [NewJob(make_job(), "Ciudad de México")])
 
     [call] = client.calls
     assert '<img src="https://example.com/acme.png" alt="Acme"' in call["Content"]["Simple"]["Body"]["Html"]["Data"]

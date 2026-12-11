@@ -15,9 +15,3 @@ variable "github_subject_prefix" {
   type        = string
   default     = "repo:danielctecla@94944243/ats-pulse@1467032820"
 }
-
-variable "notification_email" {
-  description = "Same address as iac/env, to scope the deploy role to that SES identity. Provide via TF_VAR_notification_email."
-  type        = string
-  sensitive   = true
-}

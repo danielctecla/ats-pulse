@@ -110,7 +110,8 @@ resource "aws_iam_role_policy" "deploy" {
           "${local.arn.sns}:${local.name}-alarms:*",
           "${local.arn.cloudwatch}:alarm:${local.name}-lambda-errors",
           "${local.arn.scheduler}:schedule/default/${local.name}",
-          "${local.arn.ses}:identity/${var.notification_email}",
+          # Any email identity: subscribers come and go without re-applying this
+          "${local.arn.ses}:identity/*",
         ]
       },
       {

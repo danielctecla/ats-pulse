@@ -62,6 +62,18 @@ variable "schedule_timezone" {
   default     = "America/Mexico_City"
 }
 
+variable "subscriber_emails" {
+  description = "More addresses that get the digest (not the alerts), separated by commas or newlines. Each one tracks what it was sent on its own. Provide via TF_VAR_subscriber_emails; never commit it."
+  type        = string
+  default     = ""
+  sensitive   = true
+
+  validation {
+    condition     = alltrue([for e in regexall("[^\\s,]+", var.subscriber_emails) : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", e))])
+    error_message = "subscriber_emails must be email addresses separated by commas or newlines."
+  }
+}
+
 variable "tags" {
   description = "Extra tags for every resource, on top of Project and ManagedBy."
   type        = map(string)

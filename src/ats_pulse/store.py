@@ -1,11 +1,9 @@
-"""DynamoDB access: seen jobs and source health, in one table keyed by pk.
+"""DynamoDB access: jobs (and who got them) and source health, in one table keyed by pk.
 
 Uses only the actions the Lambda role allows: BatchGetItem, GetItem, PutItem, UpdateItem.
 """
 
 import time
-
-from botocore.exceptions import ClientError
 
 from .models import Job
 
@@ -21,20 +19,25 @@ class Store:
         self.client = table.meta.client
 
     # --- jobs -------------------------------------------------------------
-    def existing_pks(self, pks: list[str]) -> set[str]:
-        """Which of these keys are already in the table (BatchGetItem, 100 at a time)."""
+    def sent_to(self, pks: list[str], legacy: str) -> dict[str, set[str]]:
+        """Who already got each of these jobs: pk -> recipient ids, for the pks in the table.
+
+        Read with BatchGetItem, 100 at a time. Items saved before sent_to existed
+        have none: they went to the notification address, whose id is legacy.
+        """
         unique = list(dict.fromkeys(pks))  # BatchGetItem rejects duplicate keys
-        found: set[str] = set()
+        found: dict[str, set[str]] = {}
         for start in range(0, len(unique), BATCH_GET_LIMIT):
             request = {
                 self.table.name: {
                     "Keys": [{"pk": pk} for pk in unique[start : start + BATCH_GET_LIMIT]],
-                    "ProjectionExpression": "pk",
+                    "ProjectionExpression": "pk, sent_to",
                 }
             }
             for attempt in range(5):
                 response = self.client.batch_get_item(RequestItems=request)
-                found.update(item["pk"] for item in response["Responses"].get(self.table.name, []))
+                for item in response["Responses"].get(self.table.name, []):
+                    found[item["pk"]] = set(item.get("sent_to", {legacy}))
                 request = response.get("UnprocessedKeys") or {}
                 if not request:
                     break
@@ -43,15 +46,18 @@ class Store:
                 raise RuntimeError("DynamoDB left keys unprocessed after 5 attempts")
         return found
 
-    def save_job(self, job: Job, location: str, first_seen_at: str) -> None:
-        try:
-            self.table.put_item(
-                Item=job.to_item(location, first_seen_at),
-                ConditionExpression="attribute_not_exists(pk)",  # never overwrite first_seen_at
-            )
-        except ClientError as exc:
-            if exc.response["Error"]["Code"] != "ConditionalCheckFailedException":
-                raise
+    def save_job(self, job: Job, location: str, first_seen_at: str, recipients: list[str]) -> None:
+        """Add recipients to the job's sent_to. Fields already stored are never overwritten."""
+        fields = job.to_item(location, first_seen_at)
+        del fields["pk"]
+        self.table.update_item(
+            Key={"pk": job.pk},
+            UpdateExpression="SET "
+            + ", ".join(f"#{name} = if_not_exists(#{name}, :{name})" for name in fields)
+            + " ADD sent_to :recipients",
+            ExpressionAttributeNames={f"#{name}": name for name in fields},  # location, source: reserved words
+            ExpressionAttributeValues={**{f":{name}": value for name, value in fields.items()}, ":recipients": set(recipients)},
+        )
 
     # --- source health ----------------------------------------------------
     def record_failure(self, company: str, error: str) -> tuple[int, bool]:

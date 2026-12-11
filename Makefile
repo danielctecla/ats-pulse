@@ -7,6 +7,7 @@ VENV := .venv
 PY := $(VENV)/bin/python
 
 # Optional, gitignored. Holds TF_VAR_notification_email=you@example.com (no quotes),
+# TF_VAR_subscriber_emails=a@example.com,b@example.com if you have subscribers,
 # TF_STATE_BUCKET=<bucket from iac/bootstrap> and, if you use one,
 # AWS_PROFILE=<profile>. Never committed.
 -include .env

@@ -44,10 +44,12 @@ class JsonLines(logging.Formatter):
 class PreviewNotifier:
     """Prints each email instead of sending it; the digest HTML goes to preview.html."""
 
+    recipients = ["local"]
+
     def __init__(self, logos):
         self.logos = logos
 
-    def send_digest(self, new_jobs):
+    def send_digest(self, recipient, new_jobs):
         email = emails.digest(new_jobs, logos=self.logos)
         PREVIEW.write_text(email.html, encoding="utf-8")
         self.show(email, f"HTML version written to {PREVIEW}")
