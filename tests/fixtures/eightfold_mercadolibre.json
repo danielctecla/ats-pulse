@@ -1,0 +1,116 @@
+[
+  {
+    "request": "https://mercadolibre.eightfold.ai/api/pcsx/search?domain=mercadolibre.com&query=&location=Mexico&start=0&sort_by=timestamp&filter_department=IT",
+    "response": {
+      "status": 200,
+      "error": {
+        "message": "",
+        "body": ""
+      },
+      "data": {
+        "positions": [
+          {
+            "id": 44527450,
+            "displayJobId": "126652",
+            "name": "Cyber Engineer -  BISO",
+            "locations": [
+              "Distrito Federal,Mexico"
+            ],
+            "standardizedLocations": [
+              "México D.F., CDMX, MX"
+            ],
+            "postedTs": 1796127409,
+            "solrScore": null,
+            "stars": 0,
+            "department": "IT",
+            "creationTs": 1789574690,
+            "isHot": 0,
+            "workLocationOption": "hybrid",
+            "locationFlexibility": null,
+            "atsJobId": "126652",
+            "positionUrl": "/careers/job/44527450"
+          },
+          {
+            "id": 45835140,
+            "displayJobId": "129782",
+            "name": "SR Data Science",
+            "locations": [
+              "mexico",
+              "Distrito Federal,Mexico"
+            ],
+            "standardizedLocations": [
+              "MX",
+              "México D.F., CDMX, MX"
+            ],
+            "postedTs": 1796072950,
+            "solrScore": null,
+            "stars": 0,
+            "department": "IT",
+            "creationTs": 1796072266,
+            "isHot": 0,
+            "workLocationOption": "onsite",
+            "locationFlexibility": null,
+            "atsJobId": "129782",
+            "positionUrl": "/careers/job/45835140"
+          },
+          {
+            "id": 45500595,
+            "displayJobId": "129119",
+            "name": "Analista IA de Tecnología Regulatoria",
+            "locations": [
+              "Distrito Federal,Mexico"
+            ],
+            "standardizedLocations": [
+              "México D.F., CDMX, MX"
+            ],
+            "postedTs": 1794930964,
+            "solrScore": null,
+            "stars": 0,
+            "department": "IT",
+            "creationTs": 1794517954,
+            "isHot": 0,
+            "workLocationOption": "onsite",
+            "locationFlexibility": null,
+            "atsJobId": "129119",
+            "positionUrl": "/careers/job/45500595"
+          },
+          {
+            "id": 44729305,
+            "displayJobId": "127289",
+            "name": "Ingeniero Senior en Seguridad de Plataformas y Aplicaciones Empresariales",
+            "locations": [
+              "Distrito Federal,Mexico"
+            ],
+            "standardizedLocations": [
+              "México D.F., CDMX, MX"
+            ],
+            "postedTs": 1794518227,
+            "solrScore": null,
+            "stars": 0,
+            "department": "IT",
+            "creationTs": 1790708595,
+            "isHot": 0,
+            "workLocationOption": "onsite",
+            "locationFlexibility": null,
+            "atsJobId": "127289",
+            "positionUrl": "/careers/job/44729305"
+          }
+        ],
+        "count": 4,
+        "sortBy": "timestamp",
+        "appliedFilters": {
+          "includeRemote": [
+            "1"
+          ],
+          "includeRelocation": [
+            "0"
+          ],
+          "department": [
+            "IT"
+          ]
+        }
+      },
+      "metadata": null
+    }
+  }
+]

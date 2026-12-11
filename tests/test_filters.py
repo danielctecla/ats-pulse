@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from ats_pulse.adapters import ashby, greenhouse, oracle, workday
+from ats_pulse.adapters import amazon, ashby, eightfold, greenhouse, oracle, workday
 from ats_pulse.filters import is_engineering, is_mexico, mexico_location
 
 from conftest import WORKDAY_RECORDED_ON, make_job, replay, replay_get
@@ -196,3 +196,54 @@ def test_real_bbva_response_selects_expected_jobs(bbva, bbva_recording):
         "Administrador de Base de Datos NoSQL (Atizapán de Zaragoza, México)",
     }
     assert len(jobs) - len(selected) == 5
+
+
+def test_real_amazon_response_selects_expected_jobs(amazon_source, amazon_recording):
+    """Amazon's Mexico board is mostly warehouse and office roles. The job category catches
+    the engineering ones the title alone wouldn't name, and maintenance titles that only say
+    "Engineering" stay out. "Sr BIE Manager" and "Business Intel Eng Intern" are missed:
+    abbreviations, and "Business Intelligence" isn't an engineering department name."""
+    jobs, _ = amazon.fetch_jobs(amazon_source, get=replay_get(amazon_recording), sleep=None)
+    selected = {j.title for j in jobs if is_engineering(j)}
+
+    assert all(is_mexico(j) for j in jobs)
+    assert sum(is_engineering(j) for j in jobs) == 39
+    assert {
+        "Senior Software Development Engineer (Tech L), DSO (Demand Science Optimization)",
+        "Software Development Engineer Intern, Amazon University Talent Acquisition",
+        "Business Intelligence Engineer, Supply Chain Business Insights",
+        "Sr. Data Scientist, Financial Services Mexico",
+        "Solutions Architect, AWS Mexico Cross Industry",
+        "Technical Account Manager, Enterprise Support LATAM",  # by its category, Support Engineering
+    } <= selected
+    assert not selected & {
+        "Técnico de Mantenimiento, Amazon Reliability Maintenance Engineering - IntlRME",
+        "Senior Maintenance Technician, Amazon Reliability Maintenance Engineering - IntlRME",
+        "Maintenance Engineering Planner, Reliability Maintenance Engineering",
+        "Sr BIE Manager, MEX, Supply Chain",
+        "Business Intel Eng Intern",
+    }
+
+
+@pytest.mark.parametrize("department", ["IT", "IT & Support", "Corporate IT"])
+def test_it_department_is_engineering(department):
+    assert is_engineering(make_job(title="Analista", department=department))
+
+
+@pytest.mark.parametrize("department", ["Audit", "Recruiting", "Credit", "It Ops", "Exhibits"])
+def test_it_only_matches_the_capitalized_word(department):
+    assert not is_engineering(make_job(title="Analista", department=department))
+
+
+def test_real_mercadolibre_response_selects_every_job(mercadolibre, mercadolibre_recording):
+    """The board is asked for its IT department only, and "IT" is an engineering department:
+    "SR Data Science" and "Analista IA" have no role word in the title but are kept."""
+    jobs, _ = eightfold.fetch_jobs(mercadolibre, get=replay_get(mercadolibre_recording))
+
+    assert all(is_mexico(j) and is_engineering(j) for j in jobs)
+    assert {j.title for j in jobs} == {
+        "Cyber Engineer -  BISO",
+        "SR Data Science",
+        "Analista IA de Tecnología Regulatoria",
+        "Ingeniero Senior en Seguridad de Plataformas y Aplicaciones Empresariales",
+    }
